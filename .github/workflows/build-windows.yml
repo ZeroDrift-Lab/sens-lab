@@ -1,0 +1,60 @@
+# Builds senslab.exe and SensLab-Setup.exe on GitHub's Windows machines.
+# Every push: download them from the run's "Artifacts" section (Actions tab).
+# Pushing a tag like v1.0.0, or publishing a release on GitHub, also attaches them to that release.
+name: Build Windows
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -A x64 -DSENSLAB_TESTS=ON
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test the sensitivity model
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Install Inno Setup if missing
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
+      - name: Build installer
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DExePath=$env:GITHUB_WORKSPACE\build\Release\senslab.exe" installer\senslab.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Portable zip
+        run: |
+          Copy-Item build\Release\senslab.exe dist\
+          Compress-Archive -Path dist\senslab.exe, README.md -DestinationPath dist\SensLab-portable.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SensLab-Windows
+          path: |
+            dist/SensLab-Setup.exe
+            dist/senslab.exe
+
+      - name: Publish release
+        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/SensLab-Setup.exe
+            dist/SensLab-portable.zip

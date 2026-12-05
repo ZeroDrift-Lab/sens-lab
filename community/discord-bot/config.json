@@ -1,0 +1,14 @@
+{
+  "_readme": "Zero Drift bot settings. Replace the YOUR- links once the GitHub repo and website are live; until then /download says the links are coming soon.",
+  "links": {
+    "website": "https://zerodrift-lab.github.io/sens-lab/",
+    "download": "https://github.com/ZeroDrift-Lab/sens-lab/releases/latest/download/SensLab-Setup.exe",
+    "github": "https://github.com/ZeroDrift-Lab/sens-lab"
+  },
+  "status": "Sens Lab | /help",
+  "levels": {
+    "enabled": true,
+    "announce": true,
+    "cooldown_seconds": 60
+  }
+}

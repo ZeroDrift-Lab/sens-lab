@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zero Drift · Sens Lab</title>
+<meta name="description" content="Sens Lab by Zero Drift: blind flick and tracking tests that find the Valorant or CS2 sensitivity you aim best with.">
+<link rel="icon" href="media/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a game studio's launch site, fast and confident
+   IDEA the practice range from the trailer: slate arena, red reticle, bone HUD type
+   PICTURE the trailer itself, playing large under the headline
+   COLOUR slate #0f1923 ground, bone #ece8e1 ink, red #ff4655 actions, teal #3fd6c4 for data
+   TYPE Anton display + Fira Sans text
+   LAYOUT nav, headline across the top, trailer full width, then feature rows, modes table, download, FAQ, community, footer; stacks under 760px */
+:root{color-scheme:dark;--bg:#0f1923;--bg2:#0b131b;--panel:#142230;--ink:#ece8e1;--dim:#a3adb8;--red:#ff4655;--red2:#ff6b78;--teal:#3fd6c4;--line:rgba(236,232,225,.14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+img,video{max-width:100%;height:auto;display:block}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;letter-spacing:.005em;margin:0;text-wrap:balance}
+h1{font-size:clamp(48px,7.4vw,96px)}
+h2{font-size:clamp(36px,4.6vw,56px)}
+h3{font-size:30px}
+p{margin:.6em 0}
+.dim{color:var(--dim)}
+.red{color:var(--red)}
+/* nav */
+.nav{position:sticky;top:0;z-index:10;background:rgba(15,25,35,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:20px;min-height:68px;flex-wrap:wrap}
+.nav .logo{height:34px;width:auto}
+.nav nav{display:flex;gap:4px 22px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.nav nav a{text-decoration:none;color:var(--dim);font-weight:500;padding:10px 0}
+.nav nav a:hover{color:var(--ink)}
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;font:600 18px "Fira Sans",sans-serif;text-decoration:none;border:0;cursor:pointer;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+.btn.pri{background:var(--red);color:#0f1923}
+.btn.pri:hover{background:var(--red2)}
+.btn.sec{background:rgba(236,232,225,.1);color:var(--ink)}
+.btn.sec:hover{background:rgba(236,232,225,.18)}
+.btn.sm{min-height:44px;padding:0 18px;font-size:16px}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.btn svg{width:20px;height:20px;flex:none}
+.note{font-size:14px;color:var(--dim)}
+.msg{min-height:1.6em;font-size:15px;color:var(--teal);margin-top:10px}
+/* hero */
+.hero{padding:clamp(40px,7vw,90px) 0 0;background:radial-gradient(70% 60% at 20% 10%,rgba(255,70,85,.16),transparent 70%),linear-gradient(var(--bg),var(--bg2))}
+.hero-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px 48px;align-items:end}
+.hero-top .lede{font-size:20px;color:var(--ink);margin:0 0 22px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.trailer{margin-top:clamp(28px,4vw,48px);position:relative;border:1px solid var(--line);background:#000;aspect-ratio:16/9;box-shadow:0 30px 80px -30px rgba(255,70,85,.35)}
+.trailer video{width:100%;height:100%;object-fit:cover}
+.trailer button{position:absolute;right:14px;bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:clamp(28px,4vw,48px)}
+.stats div{padding:22px 20px;border-left:1px solid var(--line)}
+.stats div:first-child{border-left:0}
+.stats b{display:block;font:400 44px/1 Anton,sans-serif;color:var(--ink)}
+.stats span{font-size:15px;color:var(--dim)}
+/* sections */
+section{padding:clamp(56px,8vw,110px) 0}
+.sec-head{max-width:760px;margin-bottom:clamp(28px,4vw,48px)}
+.sec-head p{font-size:19px;color:var(--dim)}
+.feature{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 56px;align-items:center;margin-top:clamp(40px,6vw,80px)}
+.feature:first-of-type{margin-top:0}
+.feature.flip .shot{order:2}
+.shot{border:1px solid var(--line);background:#000}
+.shot img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.feature h3{margin-bottom:8px}
+.feature ul{padding-left:20px;margin:10px 0 0;color:var(--dim)}
+.feature li{margin:4px 0}
+.num{font:400 18px Anton,sans-serif;color:var(--red);letter-spacing:.02em;display:block;margin-bottom:6px}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.step{background:var(--panel);border:1px solid var(--line);padding:26px}
+.step b{font:400 54px/1 Anton,sans-serif;color:var(--red)}
+.step h3{font-size:26px;margin:10px 0 6px}
+.step p{color:var(--dim);margin:0}
+/* modes table */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{padding:14px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{font:400 26px Anton,sans-serif;color:var(--ink)}
+thead th:first-child{font:500 15px "Fira Sans",sans-serif;color:var(--dim)}
+tbody th{font-weight:500;color:var(--dim);width:30%}
+/* download */
+.dl{background:linear-gradient(135deg,rgba(255,70,85,.14),transparent 60%),var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.dl-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.card{background:var(--panel);border:1px solid var(--line);padding:clamp(22px,3vw,34px);display:flex;flex-direction:column}
+.card.main{border-color:rgba(255,70,85,.55)}
+.card h3{font-size:34px}
+.file{display:flex;align-items:center;gap:16px;margin:16px 0 22px}
+.file img{width:64px;height:64px}
+.file b{display:block;font-size:19px}
+.req{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:8px}
+.req li{display:flex;gap:10px;color:var(--dim)}
+.req li::before{content:"";flex:none;width:8px;height:8px;margin-top:9px;background:var(--teal)}
+.alt{display:grid;gap:12px}
+.alt a{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:16px 18px;border:1px solid var(--line);text-decoration:none;background:rgba(0,0,0,.18)}
+.alt a:hover{border-color:var(--ink)}
+.alt a span{color:var(--dim);font-size:15px}
+.alt a b{font-weight:600}
+.card .note{margin-top:auto;padding-top:16px}
+/* faq */
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px}
+details{border-bottom:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;list-style:none;padding:14px 32px 14px 0;font-weight:600;font-size:18px;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:10px;font:400 26px Anton,sans-serif;color:var(--red)}
+details[open] summary::after{content:"\2212"}
+details p{color:var(--dim);margin:0 0 16px}
+/* community */
+.community{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:clamp(24px,4vw,44px)}
+.community img{width:96px;height:96px}
+.community h2{font-size:clamp(32px,4vw,46px)}
+.community p{color:var(--dim);margin:6px 0 0}
+footer{padding:40px 0 56px;border-top:1px solid var(--line);color:var(--dim);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+footer img{height:28px;width:auto}
+@media(max-width:900px){.nav{position:static}}
+@media(max-width:760px){
+  .hero-top,.feature,.dl-grid,.faq,.steps{grid-template-columns:minmax(0,1fr)}
+  .feature.flip .shot{order:0}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats div:nth-child(3){border-left:0}
+  .stats div:nth-child(n+3){border-top:1px solid var(--line)}
+  .community{grid-template-columns:minmax(0,1fr)}
+  .stats b{font-size:32px}
+  .stats div{padding:18px 14px}
+  .nav nav{margin-left:0;width:100%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a href="#top" aria-label="Zero Drift home"><img class="logo" src="media/logo.svg" alt="Zero Drift" width="230" height="34"></a>
+    <nav aria-label="Main">
+      <a href="#sens-lab">Sens Lab</a>
+      <a href="#how">How it works</a>
+      <a href="#modes">Valorant &amp; CS2</a>
+      <a href="#faq">FAQ</a>
+      <a href="#community">Discord</a>
+      <a class="btn pri sm js-download" href="#download">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <div class="hero-top">
+        <h1>Find the sens you <span class="red">aim best with.</span></h1>
+        <div>
+          <p class="lede">Sens Lab runs blind flick and tracking tests at hidden sensitivities, then a model picks the Valorant or CS2 sens your aim actually peaks at.</p>
+          <div class="cta">
+            <a class="btn pri js-download" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6zM4 19h16v2H4z"/></svg>Download for Windows</a>
+            <a class="btn sec" href="#sens-lab">See how it works</a>
+          </div>
+          <p class="note" style="margin-top:12px">Windows 10 and 11, 64-bit &middot; Valorant and CS2</p>
+          <p class="msg" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="trailer">
+        <video id="trailer" src="media/promo.mp4" poster="media/poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Sens Lab trailer"></video>
+        <button class="btn sec sm" id="sound" type="button" aria-pressed="false">Sound on</button>
+      </div>
+      <div class="stats">
+        <div><b>2 tests</b><span>flick and tracking</span></div>
+        <div><b>8 rounds</b><span>at hidden sensitivities</span></div>
+        <div><b>3 speeds</b><span>of strafing enemy</span></div>
+        <div><b>80% range</b><span>shown with every result</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="sens-lab">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Stop copying a pro's sens. Measure your own.</h2>
+        <p>Your best sensitivity depends on your arm, your mousepad and your mouse. Sens Lab tests you blind, so you can't favour the number you're used to.</p>
+      </div>
+
+      <div class="feature">
+        <div class="shot"><img src="media/flick.jpg" alt="A red target bursting as the crosshair hits it, with the HUD showing Stage 3 of 8, Flick, Sens hidden" loading="lazy" width="1280" height="720"></div>
+        <div>
+          <span class="num">Test one</span>
+          <h3>Blind flick test</h3>
+          <p class="dim">Single targets at random angles, every round at a sensitivity you can't see.</p>
+          <ul>
+            <li>Speed, measured as Fitts throughput</li>
+            <li>Accuracy and reaction time</li>
+            <li>Where your first flick stops: short, on target or past it</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="feature flip">
+        <div class="shot"><img src="media/tracking.jpg" alt="A strafing enemy on a catwalk with the crosshair on its chest and On target 82% below" loading="lazy" width="1280" height="720"></div>
+        <div>
+          <span class="num">Test two</span>
+          <h3>Tracking test</h3>
+          <p class="dim">An enemy strafes back and forth at slow, medium and fast speeds with random direction changes.</p>
+          <ul>
+            <li>Time on body and on head</li>
+            <li>How far you trail the strafe</li>
+            <li>Time lost after each direction change, and aim jitter</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="feature">
+        <div class="shot"><img src="media/model.jpg" alt="Chart of flick, tracking and combined scores by sensitivity, with the best value marked at 0.342" loading="lazy" width="1280" height="720"></div>
+        <div>
+          <span class="num">The model</span>
+          <h3>One number, with a range</h3>
+          <p class="dim">Sens Lab fits a performance curve for each test, weighs them for your game (60/40 flick to tracking by default, or your own split), and resamples the data to show how sure it is.</p>
+          <ul>
+            <li>Best sens, 80% range and confidence</li>
+            <li>Plain-language notes, like "you trail fast strafes"</li>
+            <li>Per-speed results and a saved report</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2>How it works</h2></div>
+      <div class="steps">
+        <div class="step"><b>1</b><h3>Enter your setup</h3><p>Pick Valorant or CS2, then type your current sens and mouse DPI.</p></div>
+        <div class="step"><b>2</b><h3>Play the rounds</h3><p>A warm-up, then 5 blind stages from 0.6&times; to 1.67&times; your sens, plus 3 refine stages near your best. About 5 minutes.</p></div>
+        <div class="step"><b>3</b><h3>Get your sens</h3><p>Your best sens with eDPI, cm/360 and the other game's equivalent. Practise at it right away, or retest around it.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="modes" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Built for Valorant and CS2</h2>
+        <p>Each mode copies its game's rules, so the result goes straight into your settings.</p>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th scope="col">Rule</th><th scope="col">Valorant</th><th scope="col">CS2</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Turn per mouse count at sens 1.0</th><td>0.07&deg;</td><td>0.022&deg; (m_yaw)</td></tr>
+            <tr><th scope="row">Field of view</th><td>103&deg; wide at 16:9</td><td>90&deg; at 4:3, which is 106&deg; wide at 16:9</td></tr>
+            <tr><th scope="row">Tracking speeds</th><td>3.0, 6.0 and 9.5 m/s</td><td>3.3, 5.7 and 6.35 m/s (shift-walk, rifle run, knife)</td></tr>
+            <tr><th scope="row">Strafe style</th><td>Near-instant direction changes</td><td>Slower acceleration, quick counter-strafes</td></tr>
+            <tr><th scope="row">Convert between them</th><td colspan="2">CS2 sens = Valorant sens &times; 3.18. Sens Lab shows both.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="download" class="dl">
+    <div class="wrap">
+      <div class="sec-head"><h2>Download Sens Lab</h2></div>
+      <div class="dl-grid">
+        <div class="card main">
+          <h3>Windows installer</h3>
+          <div class="file"><img src="media/icon-256.png" alt="" width="64" height="64"><div><b>SensLab-Setup.exe</b><span class="note">Installs per user, no admin rights needed. Includes an uninstaller.</span></div></div>
+          <ul class="req">
+            <li>Windows 10 or 11, 64-bit</li>
+            <li>Any graphics card from the last ten years (OpenGL 3.3)</li>
+            <li>Mouse input is raw, the same as in Valorant and CS2</li>
+          </ul>
+          <div class="cta"><a class="btn pri js-download" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6zM4 19h16v2H4z"/></svg>Download installer</a></div>
+          <p class="msg" role="status" aria-live="polite"></p>
+          <p class="note">The installer isn't code-signed yet, so Windows may say "Windows protected your PC". Click More info, then Run anyway.</p>
+        </div>
+        <div class="card">
+          <h3>Other ways to get it</h3>
+          <div class="alt" style="margin-top:16px">
+            <a class="js-portable" href="#download"><b>Portable version</b><span>One .exe in a zip, no install</span></a>
+            <a class="js-releases" href="#download"><b>All releases</b><span>Changelog and older versions</span></a>
+            <a class="js-source" href="#download"><b>Source code</b><span>C++ with raylib. Build on Windows, macOS or Linux</span></a>
+          </div>
+          <p class="note">Settings and results are saved in %APPDATA%\SensLab on Windows.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head"><h2>Questions</h2></div>
+      <div class="faq">
+        <div>
+          <details><summary>Does Sens Lab change my game settings?</summary><p>No. It never touches Valorant, CS2 or their files. It gives you a number, and you type it into the game yourself.</p></details>
+          <details><summary>Is it safe to run next to Vanguard or VAC?</summary><p>Sens Lab is a separate program that doesn't read or inject into any game. Close it before you queue, like any other app.</p></details>
+          <details><summary>Why are the rounds blind?</summary><p>If you know the sens, you aim the way you expect it to feel. Hiding it measures how you actually perform, so the result isn't just your habit.</p></details>
+          <details><summary>How long does a test take?</summary><p>Quick takes about 2.5 minutes, Standard about 5 and Precise about 7. Precise gives the tightest range.</p></details>
+        </div>
+        <div>
+          <details><summary>How accurate is the result?</summary><p>Every result comes with an 80% range and a confidence score. If confidence is low, run Precise or retest around the new value on another day.</p></details>
+          <details><summary>Why does Windows warn me about the installer?</summary><p>The installer isn't signed with a paid code-signing certificate yet. Click More info, then Run anyway, or build it yourself from the source.</p></details>
+          <details><summary>Does it work on Mac or Linux?</summary><p>There's no installer for them yet, but the source code builds on both. The instructions are in the README.</p></details>
+          <details><summary>I changed my sens a lot. Is that normal?</summary><p>A change of more than about 20% can feel wrong for a few sessions even when it's right. Use the practice modes before you judge it.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="community" style="padding-top:0">
+    <div class="wrap">
+      <div class="community">
+        <img src="media/icon-256.png" alt="" width="96" height="96">
+        <div>
+          <h2>Join the Zero Drift Discord</h2>
+          <p>Post your results, compare sens with other players, report bugs and vote on what we build next.</p>
+        </div>
+        <div><a class="btn pri js-discord" href="#community">Join the Discord</a><p class="msg" role="status" aria-live="polite"></p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="media/logo.svg" alt="Zero Drift" width="190" height="28">
+    <span>&copy; 2026 Zero Drift. Sens Lab is not affiliated with Riot Games or Valve.</span>
+  </div>
+</footer>
+
+<script>
+{
+  // Links: set these once the GitHub repository and Discord invite exist.
+  const GITHUB_REPO = "ZeroDrift-Lab/sens-lab";
+  const DISCORD_INVITE = "https://discord.gg/Rb8x6sMa8k";
+
+  const ready = s => !/YOUR-/.test(s);
+  const rel = "https://github.com/" + GITHUB_REPO + "/releases";
+  const links = {
+    ".js-download": [rel + "/latest/download/SensLab-Setup.exe", ready(GITHUB_REPO), "The download goes live with the first release. Join the Discord to hear first."],
+    ".js-portable": [rel + "/latest/download/SensLab-portable.zip", ready(GITHUB_REPO), "The portable version goes live with the first release."],
+    ".js-releases": [rel, ready(GITHUB_REPO), "Releases go live with the first version."],
+    ".js-source": ["https://github.com/" + GITHUB_REPO, ready(GITHUB_REPO), "The source code goes public with the first release."],
+    ".js-discord": [DISCORD_INVITE, ready(DISCORD_INVITE), "The Discord invite is coming soon."]
+  };
+  for (const [sel, [url, ok, wait]] of Object.entries(links)) {
+    for (const a of document.querySelectorAll(sel)) {
+      if (ok) { a.href = url; if (!/download\//.test(url)) { a.target = "_blank"; a.rel = "noopener"; } continue; }
+      a.addEventListener("click", e => {
+        if (sel === ".js-download" && a.closest(".nav")) return;   // nav button just scrolls to the download section
+        e.preventDefault();
+        const box = a.closest(".card, .cta, .community div, .hero-top > div");
+        const msg = box && (box.querySelector(".msg") || box.parentElement.querySelector(".msg"));
+        if (msg) msg.textContent = wait;
+      });
+    }
+  }
+
+  const v = document.getElementById("trailer"), snd = document.getElementById("sound");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); v.controls = true; }
+  snd.addEventListener("click", () => {
+    v.muted = !v.muted; snd.setAttribute("aria-pressed", String(!v.muted)); snd.textContent = v.muted ? "Sound on" : "Sound off";
+    if (!v.muted) { v.currentTime = 0; v.play().catch(() => {}); }
+  });
+}
+</script>
+</body>
+</html>

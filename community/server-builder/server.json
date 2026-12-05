@@ -1,0 +1,512 @@
+{
+  "_readme": "Zero Drift Discord server layout. build_server.py reads this file and builds it into an EMPTY server. Edit names, topics and posts freely. In posts: :emoji_name: becomes your custom emoji, {#key} becomes a link to that channel, {@key} mentions that role, {website} {download} {portable} {github} come from 'links'.",
+  "links": {
+    "website": "https://zerodrift-lab.github.io/sens-lab/",
+    "github": "https://github.com/ZeroDrift-Lab/sens-lab",
+    "download": "https://github.com/ZeroDrift-Lab/sens-lab/releases/latest/download/SensLab-Setup.exe",
+    "portable": "https://github.com/ZeroDrift-Lab/sens-lab/releases/latest/download/SensLab-portable.zip"
+  },
+  "server": {
+    "name": "Zero Drift",
+    "icon": "icon.png",
+    "description": "Home of Sens Lab: find the Valorant or CS2 sens you aim best with.",
+    "verification_level": 2,
+    "default_message_notifications": 1,
+    "explicit_content_filter": 2,
+    "rules_channel": "rules",
+    "updates_channel": "mod-log",
+    "invite_channel": "rules"
+  },
+  "emojis": [
+    "zerodrift",
+    "zd_mark",
+    "zd_target",
+    "zd_crosshair",
+    "zd_flick",
+    "zd_check",
+    "zd_cross",
+    "zd_up",
+    "zd_bug",
+    "zd_gg"
+  ],
+  "roles": [
+    {
+      "key": "founder",
+      "name": "Founder",
+      "color": "#FF4655",
+      "hoist": true,
+      "permissions": [
+        "ADMINISTRATOR"
+      ],
+      "give_to_owner": true
+    },
+    {
+      "key": "team",
+      "name": "Zero Drift Team",
+      "color": "#ECE8E1",
+      "hoist": true,
+      "permissions": [
+        "MANAGE_CHANNELS",
+        "MANAGE_MESSAGES",
+        "MANAGE_THREADS",
+        "MODERATE_MEMBERS",
+        "VIEW_AUDIT_LOG",
+        "MENTION_EVERYONE",
+        "KICK_MEMBERS"
+      ]
+    },
+    {
+      "key": "moderator",
+      "name": "Moderator",
+      "color": "#3FD6C4",
+      "hoist": true,
+      "permissions": [
+        "MANAGE_MESSAGES",
+        "MANAGE_THREADS",
+        "MODERATE_MEMBERS",
+        "KICK_MEMBERS",
+        "VIEW_AUDIT_LOG"
+      ]
+    },
+    {
+      "key": "beta",
+      "name": "Beta Tester",
+      "color": "#FFD64A",
+      "hoist": false,
+      "permissions": []
+    },
+    {
+      "key": "valorant",
+      "name": "Valorant",
+      "color": "#FF8A94",
+      "hoist": false,
+      "permissions": []
+    },
+    {
+      "key": "cs2",
+      "name": "CS2",
+      "color": "#F5A623",
+      "hoist": false,
+      "permissions": []
+    },
+    {
+      "key": "pings",
+      "name": "Update pings",
+      "color": null,
+      "hoist": false,
+      "permissions": [],
+      "mentionable": true
+    }
+  ],
+  "everyone_remove": [
+    "MENTION_EVERYONE",
+    "CREATE_INSTANT_INVITE"
+  ],
+  "categories": [
+    {
+      "name": "⌖ START HERE",
+      "channels": [
+        {
+          "key": "rules",
+          "name": "📜┃rules",
+          "type": "text",
+          "read_only": true,
+          "topic": "Read these before you post."
+        },
+        {
+          "key": "announcements",
+          "name": "📢┃announcements",
+          "type": "announcement",
+          "read_only": true,
+          "topic": "Releases and news. Click Follow to get them in your own server."
+        },
+        {
+          "key": "changelog",
+          "name": "🛠┃changelog",
+          "type": "text",
+          "read_only": true,
+          "topic": "Every Sens Lab release, posted automatically."
+        },
+        {
+          "key": "faq",
+          "name": "❓┃faq",
+          "type": "text",
+          "read_only": true,
+          "topic": "Answers to the questions we get most."
+        }
+      ]
+    },
+    {
+      "name": "◎ SENS LAB",
+      "channels": [
+        {
+          "key": "download",
+          "name": "⬇┃download",
+          "type": "text",
+          "read_only": true,
+          "topic": "Get Sens Lab for Windows, plus setup help."
+        },
+        {
+          "key": "help",
+          "name": "🆘┃help",
+          "type": "forum",
+          "topic": "Stuck installing or running a test? One post per problem. Tag it, and mark it Solved when it's fixed.",
+          "tags": [
+            {
+              "name": "Install",
+              "emoji": "⬇"
+            },
+            {
+              "name": "Running a test",
+              "emoji": ":zd_target:"
+            },
+            {
+              "name": "Results",
+              "emoji": ":zd_flick:"
+            },
+            {
+              "name": "Solved",
+              "emoji": ":zd_check:",
+              "moderated": false
+            }
+          ]
+        },
+        {
+          "key": "bug-reports",
+          "name": "🐞┃bug-reports",
+          "type": "forum",
+          "topic": "One bug per post. Include your Windows version, graphics card, and the steps that cause it.",
+          "tags": [
+            {
+              "name": "Crash",
+              "emoji": ":zd_cross:"
+            },
+            {
+              "name": "Graphics",
+              "emoji": "🖥"
+            },
+            {
+              "name": "Input",
+              "emoji": "🖱"
+            },
+            {
+              "name": "Results",
+              "emoji": ":zd_flick:"
+            },
+            {
+              "name": "Fixed",
+              "emoji": ":zd_check:",
+              "moderated": true
+            }
+          ],
+          "default_reaction": ":zd_bug:"
+        },
+        {
+          "key": "feedback",
+          "name": "💡┃feedback",
+          "type": "forum",
+          "topic": "Ideas for Sens Lab. Upvote the ones you want with the arrow.",
+          "tags": [
+            {
+              "name": "Idea",
+              "emoji": "💡"
+            },
+            {
+              "name": "Planned",
+              "emoji": ":zd_crosshair:",
+              "moderated": true
+            },
+            {
+              "name": "Shipped",
+              "emoji": ":zd_check:",
+              "moderated": true
+            }
+          ],
+          "default_reaction": ":zd_up:"
+        },
+        {
+          "key": "results",
+          "name": "🎯┃results",
+          "type": "text",
+          "slowmode": 30,
+          "topic": "Post your result screenshot: game, old sens, new sens, DPI."
+        }
+      ]
+    },
+    {
+      "name": "✦ COMMUNITY",
+      "channels": [
+        {
+          "key": "general",
+          "name": "💬┃general",
+          "type": "text",
+          "topic": "Anything aim, sens and gear."
+        },
+        {
+          "key": "valorant",
+          "name": "🔴┃valorant",
+          "type": "text",
+          "topic": "Valorant talk, crosshairs and settings."
+        },
+        {
+          "key": "cs2",
+          "name": "🟠┃cs2",
+          "type": "text",
+          "topic": "CS2 talk, crosshairs and settings."
+        },
+        {
+          "key": "clips",
+          "name": "🎬┃clips",
+          "type": "text",
+          "slowmode": 60,
+          "topic": "Your best flicks and tracking clips."
+        },
+        {
+          "key": "off-topic",
+          "name": "🎲┃off-topic",
+          "type": "text",
+          "topic": "Everything else."
+        }
+      ]
+    },
+    {
+      "name": "🔊 VOICE",
+      "channels": [
+        {
+          "key": "lounge",
+          "name": "🔊 Lounge",
+          "type": "voice"
+        },
+        {
+          "key": "aim-duo",
+          "name": "🎯 Aim Duo",
+          "type": "voice",
+          "user_limit": 2
+        },
+        {
+          "key": "stage",
+          "name": "🎙 Stage",
+          "type": "stage",
+          "topic": "Launches, Q&As and dev streams."
+        }
+      ]
+    },
+    {
+      "name": "🧪 BETA",
+      "private_to": [
+        "beta",
+        "team"
+      ],
+      "channels": [
+        {
+          "key": "beta-builds",
+          "name": "🧪┃beta-builds",
+          "type": "text",
+          "read_only": true,
+          "topic": "Early builds. Don't share them outside this server."
+        },
+        {
+          "key": "beta-feedback",
+          "name": "📝┃beta-feedback",
+          "type": "text",
+          "topic": "What broke and what felt off in the latest beta."
+        }
+      ]
+    },
+    {
+      "name": "🔒 TEAM",
+      "private_to": [
+        "team",
+        "moderator"
+      ],
+      "channels": [
+        {
+          "key": "team",
+          "name": "🔒┃team",
+          "type": "text",
+          "topic": "Internal chat."
+        },
+        {
+          "key": "mod-log",
+          "name": "🛡┃mod-log",
+          "type": "text",
+          "read_only": true,
+          "topic": "AutoMod alerts and Discord's community updates."
+        },
+        {
+          "key": "team-voice",
+          "name": "🔒 Team Voice",
+          "type": "voice"
+        }
+      ]
+    }
+  ],
+  "posts": [
+    {
+      "channel": "rules",
+      "embeds": [
+        {
+          "title": "Welcome to Zero Drift",
+          "color": "#FF4655",
+          "description": ":zerodrift: We make **Sens Lab**, the aim trainer that finds the Valorant or CS2 sens you aim best with.\n\n:zd_target: Grab it in {#download}\n:zd_flick: Share your result in {#results}\n:zd_crosshair: Stuck? Ask in {#help}"
+        },
+        {
+          "title": "Server rules",
+          "color": "#ECE8E1",
+          "description": "**1 · Be respectful.** No harassment, hate speech, slurs or personal attacks.\n**2 · No cheats.** Don't share, sell or ask for cheats, exploits or anti-cheat bypasses.\n**3 · Use the right channel.** Problems go in {#help}, bugs in {#bug-reports}, ideas in {#feedback}.\n**4 · No spam or ads.** No self-promotion, unsolicited DMs or invite links without a mod's OK.\n**5 · Keep it safe for work.** No NSFW, gore or shock content, including in names and avatars.\n**6 · Protect privacy.** Never post anyone's personal information, including your own.\n**7 · Beta builds stay here.** Don't share anything from the Beta channels outside this server.\n**8 · Follow Discord's rules.** The Terms of Service and Community Guidelines apply here too.",
+          "footer": "Mods can warn, time out or ban anyone who breaks the spirit of these rules."
+        }
+      ]
+    },
+    {
+      "channel": "download",
+      "pin": true,
+      "embeds": [
+        {
+          "title": "Get Sens Lab",
+          "color": "#FF4655",
+          "description": ":zd_target: **Windows installer:** {download}\n:zd_flick: **Portable version:** {portable}\n:zd_crosshair: **Website:** {website}\n:zd_mark: **Source code:** {github}\n\n**Needs** Windows 10 or 11, 64-bit.\n\nThe installer isn't code-signed yet, so Windows may say *Windows protected your PC*. Click **More info**, then **Run anyway**.\n\nStuck? Ask in {#help}."
+        }
+      ]
+    },
+    {
+      "channel": "faq",
+      "embeds": [
+        {
+          "title": "Frequently asked questions",
+          "color": "#3FD6C4",
+          "description": "**Does Sens Lab change my game settings?**\nNo. It never touches Valorant, CS2 or their files. It gives you a number to type into the game.\n\n**Is it safe next to Vanguard or VAC?**\nSens Lab is a separate program that doesn't read or inject into any game. Close it before you queue, like any other app.\n\n**Why are the rounds blind?**\nIf you know the sens, you aim the way you expect it to feel. Hiding it measures how you actually perform.\n\n**How long does a test take?**\nQuick about 2.5 minutes, Standard about 5, Precise about 7.\n\n**How accurate is it?**\nEvery result comes with an 80% range and a confidence score. Low confidence? Run Precise, or retest on another day.\n\n**I changed my sens a lot. Is that normal?**\nA change over about 20% can feel wrong for a few sessions even when it's right. Use the practice modes first."
+        }
+      ]
+    },
+    {
+      "channel": "results",
+      "pin": true,
+      "embeds": [
+        {
+          "title": "How to post your result",
+          "color": "#FF4655",
+          "description": "Post a screenshot of your Sens Lab results screen and fill in:\n```\nGame:       Valorant / CS2\nOld sens:   0.400 @ 800 DPI\nNew sens:   0.342  (range 0.333-0.350)\nConfidence: 81%\n```\nReact :zd_gg: on results you like."
+        }
+      ]
+    },
+    {
+      "channel": "beta-builds",
+      "embeds": [
+        {
+          "title": "Beta builds",
+          "color": "#FFD64A",
+          "description": ":zd_bug: New test builds land here before they go public.\n\nTell us what broke or felt off in {#beta-feedback}. Please don't share beta builds outside this server."
+        }
+      ]
+    }
+  ],
+  "automod": [
+    {
+      "name": "Block invite links",
+      "trigger": "keyword",
+      "regex": [
+        "discord(?:\\.gg|(?:app)?\\.com/invite)/[A-Za-z0-9-]+"
+      ],
+      "exempt": [
+        "team",
+        "moderator"
+      ],
+      "block_message": "Invite links need a mod's OK."
+    },
+    {
+      "name": "Mention spam",
+      "trigger": "mention_spam",
+      "limit": 5,
+      "timeout_seconds": 600,
+      "exempt": [
+        "team",
+        "moderator"
+      ]
+    },
+    {
+      "name": "Spam",
+      "trigger": "spam"
+    },
+    {
+      "name": "Slurs and sexual content",
+      "trigger": "preset",
+      "presets": [
+        "sexual_content",
+        "slurs"
+      ]
+    }
+  ],
+  "onboarding": {
+    "default_channels": [
+      "rules",
+      "announcements",
+      "changelog",
+      "faq",
+      "download",
+      "help",
+      "bug-reports",
+      "feedback",
+      "results",
+      "general",
+      "clips",
+      "off-topic"
+    ],
+    "prompts": [
+      {
+        "title": "Which game do you play?",
+        "single_select": false,
+        "required": true,
+        "options": [
+          {
+            "title": "Valorant",
+            "description": "Valorant chat and pings",
+            "emoji": "🔴",
+            "roles": [
+              "valorant"
+            ],
+            "channels": [
+              "valorant"
+            ]
+          },
+          {
+            "title": "CS2",
+            "description": "CS2 chat and pings",
+            "emoji": "🟠",
+            "roles": [
+              "cs2"
+            ],
+            "channels": [
+              "cs2"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Want extras?",
+        "single_select": false,
+        "required": false,
+        "options": [
+          {
+            "title": "Beta tester",
+            "description": "Get early builds and help test them",
+            "emoji": "🧪",
+            "roles": [
+              "beta"
+            ],
+            "channels": []
+          },
+          {
+            "title": "Release pings",
+            "description": "Get pinged when a new version ships",
+            "emoji": "📢",
+            "roles": [
+              "pings"
+            ],
+            "channels": []
+          }
+        ]
+      }
+    ]
+  }
+}

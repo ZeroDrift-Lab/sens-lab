@@ -110,7 +110,11 @@ inline void summarize(FlickRound& r) {
     r.acc = hits / (double)std::max(1, clicks);
     r.completion = r.recs.empty() ? 0 : hits / (double)r.recs.size();
     r.tp = meanv(tps);
-    r.score = r.tp * r.acc * r.completion;
+    // Score uses a smoothed accuracy (as if every round also had 4 extra clean hits) so a
+    // single stray miss in a 10-20 target round doesn't swing the curve.
+    double accS = (hits + 4.0) / (std::max(1, clicks) + 4.0);
+    double compS = r.recs.empty() ? 0 : (hits + 2.0) / (r.recs.size() + 2.0);
+    r.score = r.tp * accS * compS;
     r.medianMs = medianv(times);
     r.hasLand = lands.size() >= 3;
     r.lnLand = r.hasLand ? meanv(lands) : 0;
@@ -262,25 +266,29 @@ inline void solve(const std::vector<FlickRound>& F, const std::vector<TrackRound
 // Bootstrap: resample targets inside each flick round and segments inside each tracking round,
 // re-solve, and read the spread of recommendations.
 inline void bootstrap(const std::vector<FlickRound>& F, const std::vector<TrackRound>& T, Report& R, int iters, unsigned seed) {
-    std::mt19937 rng(seed); std::vector<double> out;
+    std::mt19937 rng(seed); std::vector<double> out, fx, tx, xs;
     for (int it = 0; it < iters; it++) {
         std::vector<FlickRound> f2 = F; std::vector<TrackRound> t2 = T;
         for (auto& r : f2) {
             if (r.recs.empty()) continue;
-            std::uniform_int_distribution<size_t> d(0, r.recs.size() - 1);
-            std::vector<FlickRec> nr; for (size_t i = 0; i < r.recs.size(); i++) nr.push_back(r.recs[d(rng)]);
+            std::vector<FlickRec> nr; for (size_t i = 0; i < r.recs.size(); i++) nr.push_back(r.recs[rng() % r.recs.size()]);
             r.recs = nr; summarize(r);
         }
         for (auto& r : t2) {
             if (r.segs.empty()) continue;
-            std::uniform_int_distribution<size_t> d(0, r.segs.size() - 1);
-            std::vector<TrackSeg> ns; for (size_t i = 0; i < r.segs.size(); i++) ns.push_back(r.segs[d(rng)]);
+            std::vector<TrackSeg> ns; for (size_t i = 0; i < r.segs.size(); i++) ns.push_back(r.segs[rng() % r.segs.size()]);
             r.segs = ns; summarize(r);
         }
         Report b; solve(f2, t2, R.base, R.wFlick, b);
-        if (b.hasFlick || b.hasTrack) out.push_back(b.sens);
+        if (b.hasFlick || b.hasTrack) { out.push_back(b.sens); xs.push_back(b.x); }
+        if (b.hasFlick) fx.push_back(b.flick.xOpt);
+        if (b.hasTrack) tx.push_back(b.track.xOpt);
     }
     if (out.size() < 10) { R.ciLo = R.ciHi = R.sens; return; }
+    // Bagging: the median over resamples is a steadier estimate than one fit's argmax.
+    R.x = 0.5 * R.x + 0.5 * medianv(xs); R.mult = std::exp(R.x); R.sens = R.base * R.mult;
+    if (fx.size() >= 10) R.flick.xOpt = 0.5 * R.flick.xOpt + 0.5 * medianv(fx);
+    if (tx.size() >= 10) R.track.xOpt = 0.5 * R.track.xOpt + 0.5 * medianv(tx);
     R.ciLo = std::min(percentile(out, 0.10), R.sens); R.ciHi = std::max(percentile(out, 0.90), R.sens);
     double width = std::log(R.ciHi / R.ciLo);
     R.conf = clampd(0.6 * R.conf + 0.4 * clampd(1 - width / 0.45, 0, 1), 0.05, 0.97);

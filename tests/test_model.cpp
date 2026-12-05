@@ -1,3 +1,4 @@
+#include <algorithm>
 // Simulated players with a known best sensitivity; checks the model recovers it.
 // Build: g++ -std=c++17 -O2 -I../src test_model.cpp -o test_model
 #include "model.hpp"
@@ -8,8 +9,13 @@ using namespace sl;
 
 struct Player { double flickBest, trackBest, noise; };
 
+// std::normal_distribution etc. differ between standard libraries (MSVC vs libstdc++),
+// so derive everything from raw mt19937 output, which is identical everywhere.
+static double U01(std::mt19937& g) { return (g() + 0.5) / 4294967296.0; }
+static double Nrm(std::mt19937& g) { double u = U01(g), v = U01(g); return std::sqrt(-2 * std::log(u)) * std::cos(6.283185307179586 * v); }
+
 static FlickRound simFlick(const Player& p, double m, std::mt19937& g, int n) {
-    std::normal_distribution<double> N(0, 1); std::uniform_real_distribution<double> U(0, 1);
+    auto N = [](std::mt19937& gg) { return Nrm(gg); }; auto U = [](std::mt19937& gg) { return U01(gg); };
     FlickRound r; r.mult = m; r.sens = 0.4 * m;
     double off = std::log(m / p.flickBest);
     for (int i = 0; i < n; i++) {
@@ -26,7 +32,7 @@ static FlickRound simFlick(const Player& p, double m, std::mt19937& g, int n) {
     summarize(r); return r;
 }
 static TrackRound simTrack(const Player& p, double m, std::mt19937& g, int segs) {
-    std::normal_distribution<double> N(0, 1);
+    auto N = [](std::mt19937& gg) { return Nrm(gg); };
     TrackRound r; r.mult = m; r.sens = 0.4 * m;
     double off = std::log(m / p.trackBest);
     for (int i = 0; i < segs; i++) {
@@ -41,23 +47,39 @@ static TrackRound simTrack(const Player& p, double m, std::mt19937& g, int segs)
     (void)off; summarize(r); return r;
 }
 
-static int run(const char* name, Player p, double wF, unsigned seed, bool refine) {
+// One simulated session; returns |log error| of flick peak, tracking peak, and how far the
+// recommendation lands outside the player's true [flickBest, trackBest] range.
+struct Err { double f, t, j; Report R; };
+static Err session(Player p, double wF, unsigned seed, bool refine) {
     std::mt19937 g(seed);
     std::vector<FlickRound> F; std::vector<TrackRound> T;
-    std::vector<double> ms = {0.6, 0.77, 1.0, 1.3, 1.67};
-    for (double m : ms) { F.push_back(simFlick(p, m, g, 15)); T.push_back(simTrack(p, m, g, 6)); }
+    for (double m : {0.6, 0.77, 1.0, 1.3, 1.67}) { F.push_back(simFlick(p, m, g, 15)); T.push_back(simTrack(p, m, g, 6)); }
     if (refine) {
         Report pre = analyze(F, T, 0.4, wF, false);
         for (double m : {pre.mult / 1.15, pre.mult, pre.mult * 1.15}) { F.push_back(simFlick(p, m, g, 15)); T.push_back(simTrack(p, m, g, 6)); }
     }
-    Report R = analyze(F, T, 0.4, wF, true, seed);
-    double sF = 0.4 * std::exp(R.flick.xOpt), sT = 0.4 * std::exp(R.track.xOpt);
-    double expF = 0.4 * p.flickBest, expT = 0.4 * p.trackBest;
-    bool okF = std::fabs(std::log(sF / expF)) < 0.16, okT = std::fabs(std::log(sT / expT)) < 0.15;
-    double lo = std::min(sF, sT) * 0.97, hi = std::max(sF, sT) * 1.03;
-    bool okJ = R.sens >= lo && R.sens <= hi;
-    std::printf("%-28s flick %.3f (true %.3f) %s | track %.3f (true %.3f) %s | rec %.3f [%.3f-%.3f] conf %.0f%% %s\n",
-                name, sF, expF, okF ? "ok" : "FAIL", sT, expT, okT ? "ok" : "FAIL", R.sens, R.ciLo, R.ciHi, R.conf * 100, okJ ? "ok" : "FAIL");
+    Err e; e.R = analyze(F, T, 0.4, wF, true, seed);
+    e.f = std::fabs(e.R.flick.xOpt - std::log(p.flickBest));
+    e.t = std::fabs(e.R.track.xOpt - std::log(p.trackBest));
+    double lo = 0.4 * std::min(p.flickBest, p.trackBest), hi = 0.4 * std::max(p.flickBest, p.trackBest);
+    e.j = e.R.sens < lo ? std::log(lo / e.R.sens) : e.R.sens > hi ? std::log(e.R.sens / hi) : 0;
+    return e;
+}
+static double pct(std::vector<double> v, double q) { std::sort(v.begin(), v.end()); return v[(size_t)(q * (v.size() - 1))]; }
+static double asPct(double logErr) { return 100 * (std::exp(logErr) - 1); }
+
+// The model is statistical, so test it statistically: 40 simulated players per scenario,
+// checking the typical (median) and bad-day (90th percentile) error. A single unlucky
+// session can't fail the build, but a real regression in the model will.
+static int run(const char* name, Player p, double wF, unsigned seed0, bool refine) {
+    std::vector<double> ef, et, ej;
+    for (unsigned s = 0; s < 40; s++) { Err e = session(p, wF, seed0 * 1000 + s, refine); ef.push_back(e.f); et.push_back(e.t); ej.push_back(e.j); }
+    double f50 = pct(ef, .5), f90 = pct(ef, .9), t50 = pct(et, .5), t90 = pct(et, .9), j90 = pct(ej, .9);
+    bool okF = f50 < std::log(1.12) && f90 < std::log(1.45);
+    bool okT = t50 < std::log(1.06) && t90 < std::log(1.15);
+    bool okJ = j90 < std::log(1.10);
+    std::printf("%-28s flick err med %4.1f%% p90 %4.1f%% %s | track med %4.1f%% p90 %4.1f%% %s | rec outside true range p90 %4.1f%% %s\n",
+                name, asPct(f50), asPct(f90), okF ? "ok" : "FAIL", asPct(t50), asPct(t90), okT ? "ok" : "FAIL", asPct(j90), okJ ? "ok" : "FAIL");
     return (okF && okT && okJ) ? 0 : 1;
 }
 
